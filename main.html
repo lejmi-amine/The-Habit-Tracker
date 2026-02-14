@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Discipline Dashboard | Turn discipline into your default mode</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --bg-primary: #0f0f1a;
+        --bg-secondary: #161622;
+        --bg-card: #1a1a2e;
+        --border-color: #2a2a3e;
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --text-tertiary: #64748b;
+        --accent-blue: #3b82f6;
+        --accent-green: #10b981;
+        --accent-purple: #8b5cf6;
+        --accent-orange: #f59e0b;
+        --accent-pink: #ec4899;
+        --accent-cyan: #06b6d4;
+        --accent-indigo: #6366f1;
+        --accent-red: #ef4444;
+        --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        line-height: 1.5;
+        overflow-x: hidden;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* ========== HEADER ========== */
+      header {
+        border-bottom: 1px solid var(--border-color);
+        padding: 20px 0;
+        background-color: var(--bg-secondary);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+
+      .logo {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .logo h1 {
+        font-size: 24px;
+        font-weight: 700;
+        background: linear-gradient(
+          90deg,
+          var(--accent-blue),
+          var(--accent-green)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .logo p {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+
+      .header-controls {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+
+      .date-selector {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      select {
+        background-color: var(--bg-card);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 14px;
+        font-family: "Inter", sans-serif;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      select:hover {
+        border-color: var(--accent-blue);
+      }
+
+      select:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: var(--shadow-glow);
+      }
+
+      .btn {
+        background-color: var(--bg-card);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn:hover {
+        background-color: var(--bg-secondary);
+        border-color: var(--accent-blue);
+      }
+
+      .btn-primary {
+        background: linear-gradient(
+          90deg,
+          var(--accent-blue),
+          var(--accent-green)
+        );
+        color: white;
+        border: none;
+      }
+
+      .btn-primary:hover {
+        opacity: 0.9;
+      }
+
+      /* ========== STATS CARDS ========== */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .stat-card {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.3s;
+      }
+
+      .stat-card:hover {
+        border-color: var(--accent-blue);
+        box-shadow: var(--shadow-glow);
+      }
+
+      .stat-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-secondary);
+        font-size: 14px;
+        margin-bottom: 15px;
+      }
+
+      .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      .progress-bar {
+        height: 6px;
+        background-color: var(--bg-secondary);
+        border-radius: 3px;
+        overflow: hidden;
+        margin-top: 15px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 0.5s ease;
+      }
+
+      /* ========== MAIN CONTENT ========== */
+      .main-content {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 30px;
+        margin-bottom: 40px;
+      }
+
+      @media (min-width: 1200px) {
+        .main-content {
+          grid-template-columns: 2fr 1fr;
+        }
+      }
+
+      /* ========== HABIT GRID ========== */
+      .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .habit-grid-container {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+        overflow: hidden;
+      }
+
+      .habit-grid-wrapper {
+        overflow-x: auto;
+        margin-bottom: 10px;
+      }
+
+      .habit-grid {
+        border-collapse: collapse;
+        min-width: 1000px;
+      }
+
+      .habit-grid th {
+        padding: 15px 10px;
+        text-align: center;
+        color: var(--text-secondary);
+        font-weight: 500;
+        font-size: 14px;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .habit-grid td {
+        padding: 12px 10px;
+        text-align: center;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .habit-name-cell {
+        text-align: left;
+        font-weight: 500;
+        font-size: 14px;
+        color: var(--text-primary);
+        white-space: nowrap;
+        position: sticky;
+        left: 0;
+        background-color: var(--bg-card);
+        z-index: 10;
+      }
+
+      .habit-day-cell {
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .habit-day-cell:hover {
+        background-color: var(--bg-secondary);
+      }
+
+      .day-completed {
+        background-color: rgba(16, 185, 129, 0.15);
+        color: var(--accent-green);
+      }
+
+      .day-missed {
+        background-color: rgba(239, 68, 68, 0.15);
+        color: var(--accent-red);
+      }
+
+      .day-neutral {
+        color: var(--text-tertiary);
+      }
+
+      .today {
+        position: relative;
+        border: 2px solid var(--accent-blue);
+      }
+
+      .current-month {
+        font-weight: 600;
+      }
+
+      /* ========== CHARTS SECTION ========== */
+      .charts-section {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+      }
+
+      .chart-container {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+      }
+
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .chart-title {
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .chart-subtitle {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      /* ========== WEEKLY REVIEW ========== */
+      .review-container {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+      }
+
+      .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .week-badge {
+        background: linear-gradient(
+          90deg,
+          var(--accent-blue),
+          var(--accent-purple)
+        );
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .review-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .review-stat {
+        background-color: var(--bg-secondary);
+        border-radius: 10px;
+        padding: 15px;
+      }
+
+      .review-stat-label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-bottom: 5px;
+      }
+
+      .review-stat-value {
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .best-habit {
+        color: var(--accent-green);
+      }
+
+      .weakest-habit {
+        color: var(--accent-red);
+      }
+
+      .review-adjustment {
+        margin-top: 20px;
+      }
+
+      .review-adjustment label {
+        display: block;
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-bottom: 10px;
+      }
+
+      textarea {
+        width: 100%;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 15px;
+        color: var(--text-primary);
+        font-family: "Inter", sans-serif;
+        font-size: 14px;
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      textarea:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: var(--shadow-glow);
+      }
+
+      /* ========== HABIT LEGEND ========== */
+      .habit-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+      }
+
+      .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+
+      /* ========== FOOTER ========== */
+      footer {
+        border-top: 1px solid var(--border-color);
+        padding: 30px 0;
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      /* ========== UTILITIES ========== */
+      .text-success {
+        color: var(--accent-green);
+      }
+
+      .text-warning {
+        color: var(--accent-orange);
+      }
+
+      .text-danger {
+        color: var(--accent-red);
+      }
+
+      .text-accent {
+        color: var(--accent-blue);
+      }
+
+      /* ========== SCROLLBAR ========== */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: var(--bg-secondary);
+        border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: var(--border-color);
+        border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--accent-blue);
+      }
+
+      /* ========== MOBILE RESPONSIVE ========== */
+      @media (max-width: 768px) {
+        .header-content {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .habit-grid th,
+        .habit-grid td {
+          padding: 8px 5px;
+        }
+
+        .habit-name-cell {
+          font-size: 12px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .header-controls {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .date-selector {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header>
+      <div class="container">
+        <div class="header-content">
+          <div class="logo">
+            <h1>Discipline Dashboard</h1>
+            <p>Turn discipline into your default mode</p>
+          </div>
+
+          <div class="header-controls">
+            <div class="date-selector">
+              <select id="month-select">
+                <option value="0">January</option>
+                <option value="1">February</option>
+                <option value="2">March</option>
+                <option value="3">April</option>
+                <option value="4">May</option>
+                <option value="5">June</option>
+                <option value="6">July</option>
+                <option value="7">August</option>
+                <option value="8">September</option>
+                <option value="9">October</option>
+                <option value="10">November</option>
+                <option value="11" selected>December</option>
+              </select>
+
+              <select id="year-select">
+                <option value="2023">2023</option>
+                <option value="2024" selected>2024</option>
+                <option value="2025">2025</option>
+              </select>
+            </div>
+
+            <button class="btn" id="export-btn">
+              <i class="fas fa-download"></i> Export Data
+            </button>
+
+            <button class="btn btn-primary" id="reset-btn">
+              <i class="fas fa-redo"></i> Reset Month
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <i class="fas fa-bullseye"></i>
+            <span>Today's Progress</span>
+          </div>
+          <div class="stat-value" id="today-progress">78.6%</div>
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              id="today-progress-bar"
+              style="
+                width: 78.6%;
+                background: linear-gradient(
+                  90deg,
+                  var(--accent-blue),
+                  var(--accent-green)
+                );
+              "
+            ></div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <i class="fas fa-chart-line"></i>
+            <span>Weekly Average</span>
+          </div>
+          <div class="stat-value" id="weekly-average">76.2%</div>
+          <div class="text-success" style="font-size: 14px; margin-top: 5px">
+            <i class="fas fa-arrow-up"></i> +2.4% from last week
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Monthly Average</span>
+          </div>
+          <div class="stat-value" id="monthly-average">72.8%</div>
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              id="monthly-progress-bar"
+              style="
+                width: 72.8%;
+                background: linear-gradient(
+                  90deg,
+                  var(--accent-purple),
+                  var(--accent-pink)
+                );
+              "
+            ></div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <i class="fas fa-fire"></i>
+            <span>Current Streak</span>
+          </div>
+          <div class="stat-value" id="current-streak">18 days</div>
+          <div class="text-warning" style="font-size: 14px; margin-top: 5px">
+            <i class="fas fa-trophy"></i> Longest: 24 days
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content Grid -->
+      <div class="main-content">
+        <!-- Habit Grid & Charts -->
+        <div>
+          <!-- Habit Grid -->
+          <div class="habit-grid-container">
+            <h3 class="section-title">
+              <i class="fas fa-calendar-check"></i> Daily Habit Tracker
+            </h3>
+
+            <div class="habit-grid-wrapper">
+              <table class="habit-grid" id="habit-grid">
+                <!-- Table will be generated by JavaScript -->
+              </table>
+            </div>
+
+            <div class="habit-legend">
+              <div class="legend-item">
+                <div
+                  class="legend-color"
+                  style="background-color: var(--accent-green)"
+                ></div>
+                <span>Completed</span>
+              </div>
+              <div class="legend-item">
+                <div
+                  class="legend-color"
+                  style="background-color: var(--accent-red)"
+                ></div>
+                <span>Missed</span>
+              </div>
+              <div class="legend-item">
+                <div
+                  class="legend-color"
+                  style="background-color: var(--accent-blue)"
+                ></div>
+                <span>Today</span>
+              </div>
+              <div class="legend-item">
+                <div
+                  class="legend-color"
+                  style="background-color: var(--border-color)"
+                ></div>
+                <span>Not tracked</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="charts-section">
+            <div class="chart-container">
+              <div class="chart-header">
+                <div>
+                  <div class="chart-title">Daily Completion Trend</div>
+                  <div class="chart-subtitle">
+                    Percentage of completed habits each day
+                  </div>
+                </div>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="dailyChart"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-container">
+              <div class="chart-header">
+                <div>
+                  <div class="chart-title">Weekly Performance</div>
+                  <div class="chart-subtitle">Average completion by week</div>
+                </div>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="weeklyChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Review & Habit Consistency -->
+        <div>
+          <!-- Weekly Review -->
+          <div class="review-container">
+            <div class="review-header">
+              <h3 class="section-title">
+                <i class="fas fa-clipboard-check"></i> Weekly Review
+              </h3>
+              <div class="week-badge">Week 3</div>
+            </div>
+
+            <div class="review-stats">
+              <div class="review-stat">
+                <div class="review-stat-label">Average Completion</div>
+                <div class="review-stat-value">78%</div>
+              </div>
+              <div class="review-stat">
+                <div class="review-stat-label">Best Day</div>
+                <div class="review-stat-value">Thursday (94%)</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="review-stat-label">Best Habit</div>
+              <div class="review-stat-value best-habit">
+                Reflection / Qur'an
+              </div>
+              <div
+                class="text-success"
+                style="font-size: 12px; margin-top: 5px"
+              >
+                <i class="fas fa-check-circle"></i> Completed 26/30 days
+              </div>
+            </div>
+
+            <div style="margin-top: 20px">
+              <div class="review-stat-label">Weakest Habit</div>
+              <div class="review-stat-value weakest-habit">Sleep on time</div>
+              <div class="text-danger" style="font-size: 12px; margin-top: 5px">
+                <i class="fas fa-exclamation-circle"></i> Missed 12/30 days
+              </div>
+            </div>
+
+            <div class="review-adjustment">
+              <label for="adjustment">Adjustment for next week:</label>
+              <textarea id="adjustment">
+Focus on establishing a consistent bedtime routine to improve sleep schedule compliance.</textarea
+              >
+            </div>
+          </div>
+
+          <!-- Habit Consistency -->
+          <div class="chart-container" style="margin-top: 30px">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Habit Consistency</div>
+                <div class="chart-subtitle">Completion rate by habit</div>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="consistencyChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>
+          Discipline Dashboard v2.0 • Data persists locally in your browser •
+          Made for serious progress tracking
+        </p>
+        <p style="margin-top: 10px; font-size: 12px">
+          No motivational quotes. No gamification. Just discipline.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      // ========== INITIAL DATA ==========
+      const habits = [
+        {
+          id: 1,
+          name: "Gym / Training",
+          color: "#3B82F6",
+          streak: 7,
+          completion: 87,
+        },
+        {
+          id: 2,
+          name: "Deep Study (≥60 min)",
+          color: "#10B981",
+          streak: 12,
+          completion: 79,
+        },
+        {
+          id: 3,
+          name: "Reading / Learning",
+          color: "#8B5CF6",
+          streak: 5,
+          completion: 65,
+        },
+        {
+          id: 4,
+          name: "Reflection / Qur'an",
+          color: "#F59E0B",
+          streak: 18,
+          completion: 92,
+        },
+        {
+          id: 5,
+          name: "Sleep on time",
+          color: "#EC4899",
+          streak: 3,
+          completion: 52,
+        },
+        {
+          id: 6,
+          name: "No social media before noon",
+          color: "#06B6D4",
+          streak: 9,
+          completion: 73,
+        },
+        {
+          id: 7,
+          name: "Daily planning",
+          color: "#6366F1",
+          streak: 14,
+          completion: 84,
+        },
+      ];
+
+      const currentDate = new Date();
+      const currentMonth = currentDate.getMonth();
+      const currentYear = currentDate.getFullYear();
+      const currentDay = currentDate.getDate();
+
+      // Initialize habit data in localStorage if not present
+      function initializeHabitData() {
+        if (!localStorage.getItem("habitData")) {
+          // Create empty data structure for current month
+          const daysInMonth = new Date(
+            currentYear,
+            currentMonth + 1,
+            0
+          ).getDate();
+          const monthData = {};
+
+          for (let day = 1; day <= daysInMonth; day++) {
+            const dayKey = `${currentYear}-${currentMonth}-${day}`;
+            monthData[dayKey] = {};
+
+            habits.forEach((habit) => {
+              // Randomly initialize some data (for demo)
+              const randomValue = Math.random() > 0.6;
+              monthData[dayKey][habit.id] = randomValue;
+            });
+          }
+
+          localStorage.setItem("habitData", JSON.stringify(monthData));
+        }
+      }
+
+      // Get habit data from localStorage
+      function getHabitData() {
+        const data = localStorage.getItem("habitData");
+        return data ? JSON.parse(data) : {};
+      }
+
+      // Update habit completion
+      function updateHabitCompletion(habitId, day, completed) {
+        const month = parseInt(document.getElementById("month-select").value);
+        const year = parseInt(document.getElementById("year-select").value);
+
+        const dayKey = `${year}-${month}-${day}`;
+        const habitData = getHabitData();
+
+        if (!habitData[dayKey]) {
+          habitData[dayKey] = {};
+        }
+
+        habitData[dayKey][habitId] = completed;
+        localStorage.setItem("habitData", JSON.stringify(habitData));
+
+        updateStats();
+        updateCharts();
+      }
+
+      // Calculate statistics
+      function calculateStats() {
+        const month = parseInt(document.getElementById("month-select").value);
+        const year = parseInt(document.getElementById("year-select").value);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const habitData = getHabitData();
+
+        let totalCompletions = 0;
+        let totalPossible = 0;
+        let todayCompletions = 0;
+        let todayPossible = 0;
+        let weeklyCompletions = [0, 0, 0, 0, 0];
+        let weeklyPossible = [0, 0, 0, 0, 0];
+
+        // Calculate daily completion percentages
+        const dailyCompletion = [];
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dayKey = `${year}-${month}-${day}`;
+          let dayCompletions = 0;
+
+          habits.forEach((habit) => {
+            totalPossible++;
+
+            if (
+              day === currentDay &&
+              month === currentMonth &&
+              year === currentYear
+            ) {
+              todayPossible++;
+            }
+
+            // Calculate week number (0-4 for 5 weeks)
+            const weekNum = Math.floor((day - 1) / 7);
+            if (weekNum < 5) {
+              weeklyPossible[weekNum]++;
+            }
+
+            if (habitData[dayKey] && habitData[dayKey][habit.id]) {
+              totalCompletions++;
+              dayCompletions++;
+
+              if (
+                day === currentDay &&
+                month === currentMonth &&
+                year === currentYear
+              ) {
+                todayCompletions++;
+              }
+
+              if (weekNum < 5) {
+                weeklyCompletions[weekNum]++;
+              }
+            }
+          });
+
+          const dayPercentage =
+            habits.length > 0 ? (dayCompletions / habits.length) * 100 : 0;
+          dailyCompletion.push(dayPercentage);
+        }
+
+        // Calculate averages
+        const monthlyAverage =
+          totalPossible > 0 ? (totalCompletions / totalPossible) * 100 : 0;
+        const todayPercentage =
+          todayPossible > 0 ? (todayCompletions / todayPossible) * 100 : 0;
+
+        // Calculate weekly averages
+        const weeklyAverages = weeklyCompletions.map((completions, idx) => {
+          return weeklyPossible[idx] > 0
+            ? (completions / weeklyPossible[idx]) * 100
+            : 0;
+        });
+
+        // Calculate best and worst habits
+        const habitCompletionCounts = habits.map((habit) => {
+          let completions = 0;
+          let total = 0;
+
+          for (let day = 1; day <= daysInMonth; day++) {
+            const dayKey = `${year}-${month}-${day}`;
+            total++;
+
+            if (habitData[dayKey] && habitData[dayKey][habit.id]) {
+              completions++;
+            }
+          }
+
+          return {
+            habit: habit.name,
+            percentage: total > 0 ? (completions / total) * 100 : 0,
+            completions,
+          };
+        });
+
+        habitCompletionCounts.sort((a, b) => b.percentage - a.percentage);
+        const bestHabit = habitCompletionCounts[0];
+        const worstHabit =
+          habitCompletionCounts[habitCompletionCounts.length - 1];
+
+        // Calculate current streak
+        let currentStreak = 0;
+        if (month === currentMonth && year === currentYear) {
+          for (let day = currentDay; day >= 1; day--) {
+            const dayKey = `${year}-${month}-${day}`;
+            let allCompleted = true;
+
+            habits.forEach((habit) => {
+              if (!habitData[dayKey] || !habitData[dayKey][habit.id]) {
+                allCompleted = false;
+              }
+            });
+
+            if (allCompleted) {
+              currentStreak++;
+            } else {
+              break;
+            }
+          }
+        }
+
+        return {
+          monthlyAverage,
+          todayPercentage,
+          weeklyAverages,
+          dailyCompletion,
+          bestHabit,
+          worstHabit,
+          currentStreak,
+        };
+      }
+
+      // Update displayed statistics
+      function updateStats() {
+        const stats = calculateStats();
+
+        // Update today's progress
+        document.getElementById(
+          "today-progress"
+        ).textContent = `${stats.todayPercentage.toFixed(1)}%`;
+        document.getElementById(
+          "today-progress-bar"
+        ).style.width = `${stats.todayPercentage}%`;
+
+        // Update weekly average
+        const weeklyAvg =
+          stats.weeklyAverages.reduce((a, b) => a + b, 0) /
+          stats.weeklyAverages.length;
+        document.getElementById(
+          "weekly-average"
+        ).textContent = `${weeklyAvg.toFixed(1)}%`;
+
+        // Update monthly average
+        document.getElementById(
+          "monthly-average"
+        ).textContent = `${stats.monthlyAverage.toFixed(1)}%`;
+        document.getElementById(
+          "monthly-progress-bar"
+        ).style.width = `${stats.monthlyAverage}%`;
+
+        // Update current streak
+        document.getElementById(
+          "current-streak"
+        ).textContent = `${stats.currentStreak} days`;
+      }
+
+      // Generate habit grid
+      function generateHabitGrid() {
+        const month = parseInt(document.getElementById("month-select").value);
+        const year = parseInt(document.getElementById("year-select").value);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const habitData = getHabitData();
+
+        const table = document.getElementById("habit-grid");
+        table.innerHTML = "";
+
+        // Create header row with days
+        const headerRow = document.createElement("tr");
+        const habitHeader = document.createElement("th");
+        habitHeader.textContent = "Habits";
+        habitHeader.className = "habit-name-cell";
+        headerRow.appendChild(habitHeader);
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const th = document.createElement("th");
+          th.textContent = day;
+
+          // Highlight today
+          if (
+            day === currentDay &&
+            month === currentMonth &&
+            year === currentYear
+          ) {
+            th.classList.add("text-accent");
+            th.innerHTML = `${day} <i class="fas fa-circle" style="font-size: 6px; vertical-align: super;"></i>`;
+          }
+
+          // Highlight current month
+          if (month === currentMonth && year === currentYear) {
+            th.classList.add("current-month");
+          }
+
+          headerRow.appendChild(th);
+        }
+
+        table.appendChild(headerRow);
+
+        // Create rows for each habit
+        habits.forEach((habit) => {
+          const row = document.createElement("tr");
+
+          // Habit name cell
+          const nameCell = document.createElement("td");
+          nameCell.className = "habit-name-cell";
+          nameCell.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 12px; height: 12px; border-radius: 50%; background-color: ${habit.color};"></div>
+                        <span>${habit.name}</span>
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-tertiary); margin-top: 3px;">
+                        Streak: ${habit.streak} days
+                    </div>
+                `;
+          row.appendChild(nameCell);
+
+          // Day cells for this habit
+          for (let day = 1; day <= daysInMonth; day++) {
+            const dayKey = `${year}-${month}-${day}`;
+            const cell = document.createElement("td");
+            cell.className = "habit-day-cell";
+
+            // Check if this is today
+            if (
+              day === currentDay &&
+              month === currentMonth &&
+              year === currentYear
+            ) {
+              cell.classList.add("today");
+            }
+
+            // Check if habit is completed for this day
+            if (habitData[dayKey] && habitData[dayKey][habit.id]) {
+              cell.classList.add("day-completed");
+              cell.innerHTML = '<i class="fas fa-check"></i>';
+            } else if (
+              habitData[dayKey] &&
+              habitData[dayKey][habit.id] === false
+            ) {
+              cell.classList.add("day-missed");
+              cell.innerHTML = '<i class="fas fa-times"></i>';
+            } else {
+              cell.classList.add("day-neutral");
+              cell.textContent = "-";
+            }
+
+            // Add click event to toggle completion
+            cell.addEventListener("click", () => {
+              const dayKey = `${year}-${month}-${day}`;
+              const currentStatus =
+                habitData[dayKey] && habitData[dayKey][habit.id];
+
+              // Toggle: completed -> missed -> not tracked -> completed
+              let newStatus;
+              if (currentStatus === true) {
+                newStatus = false; // Mark as missed
+              } else if (currentStatus === false) {
+                newStatus = undefined; // Mark as not tracked
+              } else {
+                newStatus = true; // Mark as completed
+              }
+
+              updateHabitCompletion(habit.id, day, newStatus);
+
+              // Update UI
+              if (newStatus === true) {
+                cell.className = "habit-day-cell day-completed";
+                if (
+                  day === currentDay &&
+                  month === currentMonth &&
+                  year === currentYear
+                ) {
+                  cell.classList.add("today");
+                }
+                cell.innerHTML = '<i class="fas fa-check"></i>';
+              } else if (newStatus === false) {
+                cell.className = "habit-day-cell day-missed";
+                if (
+                  day === currentDay &&
+                  month === currentMonth &&
+                  year === currentYear
+                ) {
+                  cell.classList.add("today");
+                }
+                cell.innerHTML = '<i class="fas fa-times"></i>';
+              } else {
+                cell.className = "habit-day-cell day-neutral";
+                if (
+                  day === currentDay &&
+                  month === currentMonth &&
+                  year === currentYear
+                ) {
+                  cell.classList.add("today");
+                }
+                cell.textContent = "-";
+              }
+            });
+
+            row.appendChild(cell);
+          }
+
+          table.appendChild(row);
+        });
+      }
+
+      // Initialize charts
+      function initializeCharts() {
+        const stats = calculateStats();
+
+        // Daily Completion Chart
+        const dailyCtx = document.getElementById("dailyChart").getContext("2d");
+        const dailyChart = new Chart(dailyCtx, {
+          type: "line",
+          data: {
+            labels: Array.from(
+              { length: stats.dailyCompletion.length },
+              (_, i) => i + 1
+            ),
+            datasets: [
+              {
+                label: "Daily Completion %",
+                data: stats.dailyCompletion,
+                borderColor: "rgba(59, 130, 246, 0.8)",
+                backgroundColor: "rgba(59, 130, 246, 0.1)",
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: "rgba(59, 130, 246, 1)",
+                pointRadius: 3,
+                pointHoverRadius: 5,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: false,
+              },
+            },
+            scales: {
+              x: {
+                grid: {
+                  color: "rgba(42, 42, 62, 0.5)",
+                },
+                ticks: {
+                  color: "rgba(148, 163, 184, 0.8)",
+                },
+              },
+              y: {
+                beginAtZero: true,
+                max: 100,
+                grid: {
+                  color: "rgba(42, 42, 62, 0.5)",
+                },
+                ticks: {
+                  color: "rgba(148, 163, 184, 0.8)",
+                  callback: function (value) {
+                    return value + "%";
+                  },
+                },
+              },
+            },
+          },
+        });
+
+        // Weekly Performance Chart
+        const weeklyCtx = document
+          .getElementById("weeklyChart")
+          .getContext("2d");
+        const weeklyChart = new Chart(weeklyCtx, {
+          type: "bar",
+          data: {
+            labels: ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"],
+            datasets: [
+              {
+                label: "Weekly Average %",
+                data: stats.weeklyAverages,
+                backgroundColor: [
+                  "rgba(139, 92, 246, 0.7)",
+                  "rgba(59, 130, 246, 0.7)",
+                  "rgba(16, 185, 129, 0.7)",
+                  "rgba(245, 158, 11, 0.7)",
+                  "rgba(236, 72, 153, 0.7)",
+                ],
+                borderColor: [
+                  "rgba(139, 92, 246, 1)",
+                  "rgba(59, 130, 246, 1)",
+                  "rgba(16, 185, 129, 1)",
+                  "rgba(245, 158, 11, 1)",
+                  "rgba(236, 72, 153, 1)",
+                ],
+                borderWidth: 1,
+                borderRadius: 4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: false,
+              },
+            },
+            scales: {
+              x: {
+                grid: {
+                  color: "rgba(42, 42, 62, 0.5)",
+                },
+                ticks: {
+                  color: "rgba(148, 163, 184, 0.8)",
+                },
+              },
+              y: {
+                beginAtZero: true,
+                max: 100,
+                grid: {
+                  color: "rgba(42, 42, 62, 0.5)",
+                },
+                ticks: {
+                  color: "rgba(148, 163, 184, 0.8)",
+                  callback: function (value) {
+                    return value + "%";
+                  },
+                },
+              },
+            },
+          },
+        });
+
+        // Habit Consistency Chart
+        const consistencyCtx = document
+          .getElementById("consistencyChart")
+          .getContext("2d");
+        const consistencyChart = new Chart(consistencyCtx, {
+          type: "horizontalBar",
+          data: {
+            labels: habits.map((h) => h.name),
+            datasets: [
+              {
+                label: "Completion Rate %",
+                data: habits.map((h) => h.completion),
+                backgroundColor: habits.map((h) => h.color),
+                borderColor: habits.map((h) => h.color),
+                borderWidth: 1,
+                borderRadius: 4,
+              },
+            ],
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: false,
+              },
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                max: 100,
+                grid: {
+                  color: "rgba(42, 42, 62, 0.5)",
+                },
+                ticks: {
+                  color: "rgba(148, 163, 184, 0.8)",
+                  callback: function (value) {
+                    return value + "%";
+                  },
+                },
+              },
+              y: {
+                grid: {
+                  color: "rgba(42, 42, 62, 0.5)",
+                },
+                ticks: {
+                  color: "rgba(148, 163, 184, 0.8)",
+                  font: {
+                    size: 11,
+                  },
+                },
+              },
+            },
+          },
+        });
+
+        return { dailyChart, weeklyChart, consistencyChart };
+      }
+
+      // Update charts when data changes
+      function updateCharts() {
+        // In a real app, we would update the chart data here
+        // For simplicity, we'll just reinitialize the charts
+        initializeCharts();
+      }
+
+      // Export data as CSV
+      function exportToCSV() {
+        const month = parseInt(document.getElementById("month-select").value);
+        const year = parseInt(document.getElementById("year-select").value);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const habitData = getHabitData();
+
+        // Create CSV headers
+        let csv = "Date," + habits.map((h) => h.name).join(",") + ",Daily %\n";
+
+        // Add data rows
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dayKey = `${year}-${month}-${day}`;
+          const rowData = [day];
+          let dayCompletions = 0;
+
+          habits.forEach((habit) => {
+            const completed = habitData[dayKey] && habitData[dayKey][habit.id];
+            rowData.push(completed ? "1" : "0");
+
+            if (completed) {
+              dayCompletions++;
+            }
+          });
+
+          const dayPercentage = (dayCompletions / habits.length) * 100;
+          rowData.push(dayPercentage.toFixed(1));
+
+          csv += rowData.join(",") + "\n";
+        }
+
+        // Create and trigger download
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `discipline-dashboard-${year}-${month + 1}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      }
+
+      // Reset current month data
+      function resetMonth() {
+        if (
+          confirm(
+            "Are you sure you want to reset all data for this month? This cannot be undone."
+          )
+        ) {
+          const month = parseInt(document.getElementById("month-select").value);
+          const year = parseInt(document.getElementById("year-select").value);
+          const daysInMonth = new Date(year, month + 1, 0).getDate();
+          const habitData = getHabitData();
+
+          // Clear data for this month
+          for (let day = 1; day <= daysInMonth; day++) {
+            const dayKey = `${year}-${month}-${day}`;
+            if (habitData[dayKey]) {
+              delete habitData[dayKey];
+            }
+          }
+
+          localStorage.setItem("habitData", JSON.stringify(habitData));
+
+          // Regenerate UI
+          generateHabitGrid();
+          updateStats();
+          updateCharts();
+
+          alert("Month data has been reset.");
+        }
+      }
+
+      // Initialize the app
+      function initApp() {
+        initializeHabitData();
+        generateHabitGrid();
+        updateStats();
+        initializeCharts();
+
+        // Set current month in dropdown
+        document.getElementById("month-select").value = currentMonth;
+        document.getElementById("year-select").value = currentYear;
+
+        // Add event listeners
+        document
+          .getElementById("month-select")
+          .addEventListener("change", () => {
+            generateHabitGrid();
+            updateStats();
+            updateCharts();
+          });
+
+        document
+          .getElementById("year-select")
+          .addEventListener("change", () => {
+            generateHabitGrid();
+            updateStats();
+            updateCharts();
+          });
+
+        document
+          .getElementById("export-btn")
+          .addEventListener("click", exportToCSV);
+        document
+          .getElementById("reset-btn")
+          .addEventListener("click", resetMonth);
+
+        // Initialize textarea with saved value
+        const savedAdjustment = localStorage.getItem("weeklyAdjustment");
+        if (savedAdjustment) {
+          document.getElementById("adjustment").value = savedAdjustment;
+        }
+
+        // Save adjustment when changed
+        document
+          .getElementById("adjustment")
+          .addEventListener("input", function () {
+            localStorage.setItem("weeklyAdjustment", this.value);
+          });
+      }
+
+      // Start the app when the page loads
+      document.addEventListener("DOMContentLoaded", initApp);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,143 @@
+{
+  "name": "quiet_realization_manual_kit",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "hour": 9
+            }
+          ]
+        }
+      },
+      "id": "faedd62b-1d9a-4375-aa58-1ed8a0782060",
+      "name": "Daily Trigger",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "Write ONE relatable life realization. Rules: 12-22 words, plain text, no quotes, no hashtags."
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [220, 0],
+      "id": "b65e647f-a7c3-424b-b6a0-9d2b1f1a0448",
+      "name": "Generate Quote",
+      "credentials": {
+        "openAiApi": { "id": "N1tYtq25vhx3N4r4", "name": "OpenAi account" }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5763b810-e295-4a14-a9fd-95067828a063",
+              "name": "quote",
+              "value": "={{$json.output[0].content[0].text.trim()}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 0],
+      "id": "888974c1-8991-40dc-abe2-4bf678a28c1e",
+      "name": "Normalize Quote"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "Write ONE short Instagram caption for this quote: \"{{ $json.quote }}\". No emojis, no quotes."
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [660, 0],
+      "id": "48d0b7be-02b0-466f-bbbc-d6a4d1cf6c40",
+      "name": "Generate Caption",
+      "credentials": {
+        "openAiApi": { "id": "N1tYtq25vhx3N4r4", "name": "OpenAi account" }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5763b810-e295-4a14-a9fd-95067828a063",
+              "name": "caption",
+              "value": "={{ $json.output[0].content[0].text.trim() }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [880, 0],
+      "id": "71472ad0-e347-4622-a34e-f473641fe671",
+      "name": "Normalize Caption"
+    },
+    {
+      "parameters": {
+        "fromEmail": "amine.lejmi@gmail.com",
+        "toEmail": "amine.lejmi@gmail.com",
+        "subject": "today’s post kit",
+        "text": "=quote: \"{{ $node[\"Normalize Quote\"].json.quote }}\"\n\ncaption: \"{{ $json.caption }}\"\n\ntemplate empty: https://res.cloudinary.com/dozz7mxl2/image/upload/template_ci6qjc",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1100, 0],
+      "id": "2a741be5-c90a-40ba-a9df-1dea490e7680",
+      "name": "Send email",
+      "credentials": {
+        "smtp": { "id": "pfa04iBdMEUcvhiG", "name": "SMTP account" }
+      }
+    }
+  ],
+  "connections": {
+    "Daily Trigger": {
+      "main": [[{ "node": "Generate Quote", "type": "main", "index": 0 }]]
+    },
+    "Generate Quote": {
+      "main": [[{ "node": "Normalize Quote", "type": "main", "index": 0 }]]
+    },
+    "Normalize Quote": {
+      "main": [[{ "node": "Generate Caption", "type": "main", "index": 0 }]]
+    },
+    "Generate Caption": {
+      "main": [[{ "node": "Normalize Caption", "type": "main", "index": 0 }]]
+    },
+    "Normalize Caption": {
+      "main": [[{ "node": "Send email", "type": "main", "index": 0 }]]
+    }
+  }
+}

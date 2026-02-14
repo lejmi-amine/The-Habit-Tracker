@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Discipline Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      :root {
+        --bg: #0f1220;
+        --card: #171a2e;
+        --border: #2a2f4a;
+        --text: #f8fafc;
+        --muted: #9aa4bf;
+        --blue: #3b82f6;
+        --green: #10b981;
+        --red: #ef4444;
+        --yellow: #f59e0b;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: Inter, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      header {
+        background: #12152a;
+        border-bottom: 1px solid var(--border);
+        padding: 20px;
+      }
+
+      .header {
+        max-width: 1400px;
+        margin: auto;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      select,
+      button {
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 10px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      button.primary {
+        background: linear-gradient(90deg, var(--blue), var(--green));
+        border: none;
+      }
+
+      main {
+        max-width: 1400px;
+        margin: 30px auto;
+        padding: 0 20px;
+      }
+
+      .card {
+        background: linear-gradient(180deg, #1a1e3a, #14172c);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 30px;
+      }
+
+      h3 {
+        margin-bottom: 15px;
+        font-size: 16px;
+      }
+
+      table {
+        border-collapse: collapse;
+        min-width: 900px;
+      }
+
+      th,
+      td {
+        padding: 8px;
+        border-bottom: 1px solid var(--border);
+        text-align: center;
+        font-size: 13px;
+      }
+
+      th {
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .habit {
+        text-align: left;
+        position: sticky;
+        left: 0;
+        background: #1a1e3a;
+        white-space: nowrap;
+      }
+
+      .habit-actions {
+        font-size: 12px;
+        margin-left: 8px;
+        opacity: 0.7;
+      }
+
+      .habit-actions i {
+        margin-left: 6px;
+        cursor: pointer;
+      }
+
+      .habit-actions .edit {
+        color: var(--yellow);
+      }
+      .habit-actions .delete {
+        color: var(--red);
+      }
+
+      .cell {
+        cursor: pointer;
+        border-radius: 6px;
+      }
+
+      .done {
+        background: rgba(16, 185, 129, 0.25);
+        color: var(--green);
+      }
+
+      .missed {
+        background: rgba(239, 68, 68, 0.25);
+        color: var(--red);
+      }
+
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+      }
+
+      @media (max-width: 900px) {
+        .charts-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      canvas {
+        height: 260px !important;
+      }
+
+      footer {
+        text-align: center;
+        padding: 30px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="header">
+        <div>
+          <h2>Discipline Dashboard</h2>
+          <small>Turn discipline into your default mode</small>
+        </div>
+        <div>
+          <select id="month"></select>
+          <select id="year"></select>
+          <button id="addHabit">+ Add Habit</button>
+          <button class="primary" id="reset">Reset Month</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="card">
+        <h3>Daily Habit Tracker</h3>
+        <div style="overflow-x: auto">
+          <table id="grid"></table>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <h3>Daily Completion</h3>
+          <canvas id="dailyChart"></canvas>
+        </div>
+        <div class="card">
+          <h3>Weekly Completion</h3>
+          <canvas id="weeklyChart"></canvas>
+        </div>
+      </div>
+    </main>
+
+    <footer>No motivation. No gamification. Just discipline.</footer>
+
+    <script>
+      /* ================= DATE ================= */
+      const now = new Date();
+      let month = now.getMonth();
+      let year = now.getFullYear();
+
+      /* ================= HABITS ================= */
+      const defaultHabits = [
+        { id: crypto.randomUUID(), name: "Gym / Training" },
+        { id: crypto.randomUUID(), name: "Deep Study" },
+        { id: crypto.randomUUID(), name: "Reading" },
+        { id: crypto.randomUUID(), name: "Reflection" },
+        { id: crypto.randomUUID(), name: "No social media before noon" },
+        { id: crypto.randomUUID(), name: "Daily planning" },
+        { id: crypto.randomUUID(), name: "Sleep at 00:00" },
+      ];
+
+      const getHabits = () =>
+        JSON.parse(localStorage.getItem("habits")) || defaultHabits;
+
+      const saveHabits = (h) =>
+        localStorage.setItem("habits", JSON.stringify(h));
+
+      /* ================= DATA ================= */
+      const getData = () => JSON.parse(localStorage.getItem("data")) || {};
+
+      const saveData = (d) => localStorage.setItem("data", JSON.stringify(d));
+
+      /* ================= GRID ================= */
+      function drawGrid() {
+        const habits = getHabits();
+        const data = getData();
+        const days = new Date(year, month + 1, 0).getDate();
+        const table = document.getElementById("grid");
+
+        table.innerHTML = `
+    <tr>
+      <th class="habit">Habit</th>
+      ${Array.from({ length: days }, (_, i) => `<th>${i + 1}</th>`).join("")}
+    </tr>
+  `;
+
+        habits.forEach((h) => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+      <td class="habit">
+        ${h.name}
+        <span class="habit-actions">
+          <i class="fas fa-pen edit" onclick="editHabit('${h.id}')"></i>
+          <i class="fas fa-trash delete" onclick="deleteHabit('${h.id}')"></i>
+        </span>
+      </td>
+    `;
+
+          for (let d = 1; d <= days; d++) {
+            const key = `${year}-${month}-${d}-${h.id}`;
+            const val = data[key];
+            const td = document.createElement("td");
+            td.className =
+              "cell " + (val === true ? "done" : val === false ? "missed" : "");
+            td.innerHTML = val === true ? "✔" : val === false ? "✖" : "";
+
+            td.onclick = () => {
+              data[key] = val === true ? false : true;
+              saveData(data);
+              render();
+            };
+
+            row.appendChild(td);
+          }
+          table.appendChild(row);
+        });
+      }
+
+      /* ================= CHARTS ================= */
+      let dailyChart, weeklyChart;
+
+      function drawCharts() {
+        const habits = getHabits();
+        const data = getData();
+        const days = new Date(year, month + 1, 0).getDate();
+
+        const daily = [];
+        for (let d = 1; d <= days; d++) {
+          let done = 0;
+          habits.forEach((h) => {
+            if (data[`${year}-${month}-${d}-${h.id}`]) done++;
+          });
+          daily.push(habits.length ? (done / habits.length) * 100 : 0);
+        }
+
+        const weekly = [0, 0, 0, 0, 0];
+        const counts = [0, 0, 0, 0, 0];
+        daily.forEach((v, i) => {
+          const w = Math.floor(i / 7);
+          if (w < 5) {
+            weekly[w] += v;
+            counts[w]++;
+          }
+        });
+        for (let i = 0; i < 5; i++)
+          weekly[i] = counts[i] ? weekly[i] / counts[i] : 0;
+
+        dailyChart?.destroy();
+        weeklyChart?.destroy();
+
+        dailyChart = new Chart(dailyCtx, {
+          type: "line",
+          data: {
+            labels: daily.map((_, i) => i + 1),
+            datasets: [
+              {
+                data: daily,
+                fill: true,
+                tension: 0.4,
+                borderColor: "#3b82f6",
+                backgroundColor: "rgba(59,130,246,.15)",
+                pointRadius: 0,
+              },
+            ],
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { min: 0, max: 100 } },
+          },
+        });
+
+        weeklyChart = new Chart(weeklyCtx, {
+          type: "bar",
+          data: {
+            labels: ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"],
+            datasets: [{ data: weekly, backgroundColor: "#10b981" }],
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { min: 0, max: 100 } },
+          },
+        });
+      }
+
+      /* ================= HABIT ACTIONS ================= */
+      function editHabit(id) {
+        const habits = getHabits();
+        const habit = habits.find((h) => h.id === id);
+        const name = prompt("Edit habit name:", habit.name);
+        if (!name) return;
+        habit.name = name;
+        saveHabits(habits);
+        render();
+      }
+
+      function deleteHabit(id) {
+        if (!confirm("Delete this habit?")) return;
+        saveHabits(getHabits().filter((h) => h.id !== id));
+        render();
+      }
+
+      /* ================= UI ACTIONS ================= */
+      document.getElementById("addHabit").onclick = () => {
+        const name = prompt("Habit name:");
+        if (!name) return;
+        const h = getHabits();
+        h.push({ id: crypto.randomUUID(), name });
+        saveHabits(h);
+        render();
+      };
+
+      document.getElementById("reset").onclick = () => {
+        if (confirm("Reset all data for this month?")) {
+          saveData({});
+          render();
+        }
+      };
+
+      /* ================= INIT ================= */
+      const monthSel = document.getElementById("month");
+      const yearSel = document.getElementById("year");
+
+      for (let i = 0; i < 12; i++)
+        monthSel.innerHTML += `<option value="${i}">${new Date(
+          0,
+          i
+        ).toLocaleString("default", { month: "long" })}</option>`;
+      for (let y = 2023; y <= 2030; y++)
+        yearSel.innerHTML += `<option>${y}</option>`;
+
+      monthSel.value = month;
+      yearSel.value = year;
+
+      monthSel.onchange = () => {
+        month = +monthSel.value;
+        render();
+      };
+      yearSel.onchange = () => {
+        year = +yearSel.value;
+        render();
+      };
+
+      const dailyCtx = document.getElementById("dailyChart").getContext("2d");
+      const weeklyCtx = document.getElementById("weeklyChart").getContext("2d");
+
+      function render() {
+        drawGrid();
+        drawCharts();
+      }
+
+      render();
+    </script>
+  </body>
+</html>
